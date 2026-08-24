@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f5f3">
+  <title>Simple Task Flow</title>
+
+  <style>
+    :root {
+      --bg: #f5f5f3;
+      --card: #ffffff;
+      --text: #171717;
+      --muted: #858585;
+      --line: #e7e7e3;
+      --dark: #202020;
+      --soft: #f0f0ed;
+      --danger: #b94a48;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        "Noto Sans KR",
+        Arial,
+        sans-serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
+
+    header {
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      margin-bottom: 5px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 29px;
+      line-height: 1.15;
+      letter-spacing: -0.04em;
+    }
+
+    .summary {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .input-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 25px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    #taskInput {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      padding: 9px 8px;
+      font-size: 16px;
+    }
+
+    #taskInput::placeholder {
+      color: #aaa;
+    }
+
+    .add-btn {
+      border: 0;
+      background: var(--dark);
+      color: white;
+      border-radius: 10px;
+      min-width: 65px;
+      padding: 10px 15px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .input-options {
+      display: flex;
+      gap: 8px;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+    }
+
+    .input-options select,
+    .input-options input {
+      border: 0;
+      background: var(--soft);
+      border-radius: 8px;
+      color: #555;
+      padding: 8px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .input-options select {
+      flex: 0 0 100px;
+    }
+
+    .input-options input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+      padding: 0 3px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .count {
+      min-width: 23px;
+      padding: 3px 7px;
+      background: #e9e9e5;
+      border-radius: 999px;
+      color: #777;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .now-limit {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .now-limit.full {
+      color: var(--danger);
+    }
+
+    .task-list {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      min-height: 57px;
+      padding: 8px 8px 8px 13px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .task:last-child {
+      border-bottom: 0;
+    }
+
+    .complete-btn {
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+      border-radius: 50%;
+      border: 1.5px solid #b7b7b2;
+      background: transparent;
+      margin-right: 11px;
+      padding: 0;
+      color: white;
+      display: grid;
+      place-items: center;
+    }
+
+    .task-main {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 0;
+    }
+
+    .task-text {
+      font-size: 15px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .due-overdue {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      margin-left: 5px;
+    }
+
+    .move-btn,
+    .menu-btn {
+      border: 0;
+      background: transparent;
+      color: #999;
+      border-radius: 8px;
+      height: 38px;
+    }
+
+    .move-btn {
+      padding: 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .menu-btn {
+      width: 34px;
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .move-btn:hover,
+    .menu-btn:hover {
+      background: var(--soft);
+      color: #333;
+    }
+
+    .done-section .task {
+      min-height: 51px;
+    }
+
+    .done-section .complete-btn {
+      background: var(--dark);
+      border-color: var(--dark);
+    }
+
+    .done-section .complete-btn::after {
+      content: "✓";
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .done-section .task-text {
+      color: #888;
+      text-decoration: line-through;
+    }
+
+    .done-section .task-meta {
+      opacity: 0.75;
+    }
+
+    .empty {
+      padding: 30px 15px;
+      color: #aaa;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .text-button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 2px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0,0,0,0.28);
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-bg.show {
+      display: flex;
+    }
+
+    .modal {
+      width: min(100%, 760px);
+      background: white;
+      border-radius: 20px 20px 0 0;
+      padding: 12px 16px 28px;
+    }
+
+    .modal-handle {
+      width: 38px;
+      height: 4px;
+      background: #ddd;
+      border-radius: 5px;
+      margin: 0 auto 14px;
+    }
+
+    .modal-title {
+      padding: 4px 5px 13px;
+      font-size: 14px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .modal button {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-top: 1px solid var(--line);
+      background: white;
+      color: #333;
+      text-align: left;
+      padding: 0 8px;
+      font-size: 14px;
+    }
+
+    .modal button.danger {
+      color: var(--danger);
+    }
+
+    footer {
+      margin-top: 35px;
+      text-align: center;
+      color: #aaa;
+      font-size: 10px;
+    }
+
+    @media (max-width: 500px) {
+      .app {
+        padding: 22px 13px 70px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .input-options {
+        flex-wrap: wrap;
+      }
+
+      .input-options select {
+        flex: 0 0 95px;
+      }
+
+      .input-options input {
+        flex: 1;
+      }
+
+      .move-btn {
+        padding: 0 5px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <header>
+    <div class="eyebrow">SIMPLE TASK FLOW</div>
+    <h1>해야 할 일</h1>
+    <div class="summary" id="summary"></div>
+  </header>
+
+  <form class="input-box" id="taskForm">
+    <div class="input-row">
+      <input
+        id="taskInput"
+        type="text"
+        maxlength="150"
+        autocomplete="off"
+        placeholder="해야 할 일을 적어"
+      >
+      <button class="add-btn" type="submit">추가</button>
+    </div>
+
+    <div class="input-options">
+      <select id="destination">
+        <option value="inbox">INBOX</option>
+        <option value="now">NOW</option>
+      </select>
+
+      <input
+        id="dueDate"
+        type="date"
+        aria-label="기한"
+      >
+    </div>
+  </form>
+
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <div class="section-title">NOW</div>
+        <div class="count" id="nowCount">0</div>
+      </div>
+
+      <div class="now-limit" id="nowLimit">
+        0 / 10
+      </div>
+    </div>
+
+    <div class="task-list" id="nowList"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <div class="section-title">INBOX</div>
+        <div class="count" id="inboxCount">0</div>
+      </div>
+    </div>
+
+    <div class="task-list" id="inboxList"></div>
+  </section>
+
+  <section class="section done-section">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <div class="section-title">DONE</div>
+        <div class="count" id="doneCount">0</div>
+      </div>
+
+      <button
+        class="text-button"
+        type="button"
+        id="toggleDone"
+      >
+        전체 보기
+      </button>
+    </div>
+
+    <div class="task-list" id="doneList"></div>
+  </section>
+
+  <footer>
+    Simple Task Flow · Data is stored on this device
+  </footer>
+
+</div>
+
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+
+    <div class="modal-handle"></div>
+
+    <div class="modal-title" id="modalTitle"></div>
+
+    <button type="button" data-action="now">
+      NOW로 이동
+    </button>
+
+    <button type="button" data-action="inbox">
+      INBOX로 이동
+    </button>
+
+    <button type="button" data-action="edit">
+      내용 수정
+    </button>
+
+    <button type="button" data-action="date">
+      기한 설정 / 변경
+    </button>
+
+    <button
+      type="button"
+      class="danger"
+      data-action="delete"
+    >
+      삭제
+    </button>
+
+    <button type="button" data-action="cancel">
+      취소
+    </button>
+
+  </div>
+</div>
+
+
+<script>
+  const STORAGE_KEY = "simpleTaskFlow_v2";
+  const NOW_LIMIT = 10;
+
+  let tasks = loadTasks();
+  let selectedTaskId = null;
+  let showAllDone = false;
+
+
+  function loadTasks() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+
+      if (!saved) {
+        const oldSaved = localStorage.getItem("simpleTaskFlow_v1");
+
+        if (!oldSaved) return [];
+
+        const oldTasks = JSON.parse(oldSaved);
+
+        if (!Array.isArray(oldTasks)) return [];
+
+        return oldTasks.map(task => {
+          if (task.status === "later") {
+            return {
+              ...task,
+              status: "inbox"
+            };
+          }
+
+          return task;
+        });
+      }
+
+      const parsed = JSON.parse(saved);
+
+      return Array.isArray(parsed) ? parsed : [];
+
+    } catch (error) {
+      return [];
+    }
+  }
+
+
+  function saveTasks() {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(tasks)
+    );
+  }
+
+
+  function createId() {
+    return (
+      Date.now().toString(36) +
+      Math.random().toString(36).slice(2)
+    );
+  }
+
+
+  function todayString() {
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month =
+      String(now.getMonth() + 1).padStart(2, "0");
+    const day =
+      String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  }
+
+
+  function formatDate(dateString) {
+    if (!dateString) return "";
+
+    const parts = dateString.split("-");
+
+    if (parts.length !== 3) {
+      return dateString;
+    }
+
+    return (
+      Number(parts[1]) +
+      "/" +
+      Number(parts[2])
+    );
+  }
+
+
+  function formatCompleted(dateString) {
+    if (!dateString) return "";
+
+    const date = new Date(dateString);
+
+    if (Number.isNaN(date.getTime())) {
+      return "";
+    }
+
+    return (
+      (date.getMonth() + 1) +
+      "/" +
+      date.getDate()
+    );
+  }
+
+
+  function isOverdue(task) {
+    if (!task.dueDate) return false;
+    if (task.status === "done") return false;
+
+    return task.dueDate < todayString();
+  }
+
+
+  function nowCount() {
+    return tasks.filter(
+      task => task.status === "now"
+    ).length;
+  }
+
+
+  function canMoveToNow(taskId = null) {
+    const task = tasks.find(
+      task => task.id === taskId
+    );
+
+    if (task && task.status === "now") {
+      return true;
+    }
+
+    return nowCount() < NOW_LIMIT;
+  }
+
+
+  const taskForm =
+    document.getElementById("taskForm");
+
+  const taskInput =
+    document.getElementById("taskInput");
+
+  const destination =
+    document.getElementById("destination");
+
+  const dueDate =
+    document.getElementById("dueDate");
+
+
+  taskForm.addEventListener(
+    "submit",
+    function(event) {
+      event.preventDefault();
+
+      const text =
+        taskInput.value.trim();
+
+      if (!text) {
+        taskInput.focus();
+        return;
+      }
+
+      if (
+        destination.value === "now" &&
+        !canMoveToNow()
+      ) {
+        alert(
+          "NOW는 최대 10개까지만 둘 수 있어.\n하나를 완료하거나 INBOX로 내려줘."
+        );
+
+        return;
+      }
+
+      const task = {
+        id: createId(),
+        text: text,
+        status: destination.value,
+        dueDate: dueDate.value || "",
+        createdAt: new Date().toISOString(),
+        completedAt: null,
+        previousStatus: null
+      };
+
+      tasks.push(task);
+
+      saveTasks();
+
+      taskInput.value = "";
+      dueDate.value = "";
+
+      render();
+      taskInput.focus();
+    }
+  );
+
+
+  function completeTask(id) {
+    const task =
+      tasks.find(task => task.id === id);
+
+    if (!task) return;
+
+    if (task.status === "done") {
+      let restoreStatus =
+        task.previousStatus || "inbox";
+
+      if (
+        restoreStatus === "now" &&
+        !canMoveToNow(id)
+      ) {
+        restoreStatus = "inbox";
+      }
+
+      task.status = restoreStatus;
+      task.completedAt = null;
+
+    } else {
+      task.previousStatus = task.status;
+      task.status = "done";
+      task.completedAt =
+        new Date().toISOString();
+    }
+
+    saveTasks();
+    render();
+  }
+
+
+  function moveTask(id, status) {
+    const task =
+      tasks.find(task => task.id === id);
+
+    if (!task) return false;
+
+    if (
+      status === "now" &&
+      !canMoveToNow(id)
+    ) {
+      alert(
+        "NOW는 최대 10개까지만 둘 수 있어.\n하나를 완료하거나 INBOX로 내려줘."
+      );
+
+      return false;
+    }
+
+    task.status = status;
+    task.completedAt = null;
+
+    saveTasks();
+    render();
+
+    return true;
+  }
+
+
+  function deleteTask(id) {
+    tasks =
+      tasks.filter(task => task.id !== id);
+
+    saveTasks();
+    render();
+  }
+
+
+  function createTaskElement(task) {
+    const row =
+      document.createElement("div");
+
+    row.className = "task";
+
+
+    const complete =
+      document.createElement("button");
+
+    complete.type = "button";
+    complete.className = "complete-btn";
+
+    complete.setAttribute(
+      "aria-label",
+      task.status === "done"
+        ? "완료 취소"
+        : "완료"
+    );
+
+    complete.addEventListener(
+      "click",
+      () => completeTask(task.id)
+    );
+
+
+    const main =
+      document.createElement("div");
+
+    main.className = "task-main";
+
+
+    const text =
+      document.createElement("div");
+
+    text.className = "task-text";
+    text.textContent = task.text;
+
+    main.appendChild(text);
+
+
+    const meta =
+      document.createElement("div");
+
+    meta.className = "task-meta";
+
+
+    if (task.dueDate) {
+      const due =
+        document.createElement("span");
+
+      due.textContent =
+        "기한 " +
+        formatDate(task.dueDate);
+
+      if (isOverdue(task)) {
+        due.className = "due-overdue";
+      }
+
+      meta.appendChild(due);
+    }
+
+
+    if (
+      task.status === "done" &&
+      task.completedAt
+    ) {
+      const completed =
+        document.createElement("span");
+
+      completed.textContent =
+        "완료 " +
+        formatCompleted(task.completedAt);
+
+      meta.appendChild(completed);
+    }
+
+
+    if (meta.children.length > 0) {
+      main.appendChild(meta);
+    }
+
+
+    const actions =
+      document.createElement("div");
+
+    actions.className = "task-actions";
+
+
+    if (task.status === "inbox") {
+      const quick =
+        document.createElement("button");
+
+      quick.type = "button";
+      quick.className = "move-btn";
+      quick.textContent = "NOW";
+
+      quick.addEventListener(
+        "click",
+        () => moveTask(task.id, "now")
+      );
+
+      actions.appendChild(quick);
+    }
+
+
+    if (task.status === "now") {
+      const quick =
+        document.createElement("button");
+
+      quick.type = "button";
+      quick.className = "move-btn";
+      quick.textContent = "INBOX";
+
+      quick.addEventListener(
+        "click",
+        () => moveTask(task.id, "inbox")
+      );
+
+      actions.appendChild(quick);
+    }
+
+
+    const menu =
+      document.createElement("button");
+
+    menu.type = "button";
+    menu.className = "menu-btn";
+    menu.textContent = "⋯";
+
+    menu.setAttribute(
+      "aria-label",
+      "할 일 메뉴"
+    );
+
+    menu.addEventListener(
+      "click",
+      () => openModal(task.id)
+    );
+
+    actions.appendChild(menu);
+
+
+    row.append(
+      complete,
+      main,
+      actions
+    );
+
+    return row;
+  }
+
+
+  function renderList(
+    element,
+    list,
+    emptyText
+  ) {
+    element.replaceChildren();
+
+    if (list.length === 0) {
+      const empty =
+        document.createElement("div");
+
+      empty.className = "empty";
+      empty.textContent = emptyText;
+
+      element.appendChild(empty);
+
+      return;
+    }
+
+    list.forEach(task => {
+      element.appendChild(
+        createTaskElement(task)
+      );
+    });
+  }
+
+
+  function render() {
+    const now =
+      tasks.filter(
+        task => task.status === "now"
+      );
+
+    const inbox =
+      tasks.filter(
+        task => task.status === "inbox"
+      );
+
+    const done =
+      tasks
+        .filter(
+          task => task.status === "done"
+        )
+        .sort(
+          (a, b) =>
+            new Date(b.completedAt || 0) -
+            new Date(a.completedAt || 0)
+        );
+
+
+    renderList(
+      document.getElementById("nowList"),
+      now,
+      "지금 할 일이 없어"
+    );
+
+
+    renderList(
+      document.getElementById("inboxList"),
+      inbox,
+      "Inbox가 비어 있어"
+    );
+
+
+    const visibleDone =
+      showAllDone
+        ? done
+        : done.slice(0, 10);
+
+
+    renderList(
+      document.getElementById("doneList"),
+      visibleDone,
+      "아직 완료한 일이 없어"
+    );
+
+
+    document.getElementById(
+      "nowCount"
+    ).textContent = now.length;
+
+
+    document.getElementById(
+      "inboxCount"
+    ).textContent = inbox.length;
+
+
+    document.getElementById(
+      "doneCount"
+    ).textContent = done.length;
+
+
+    document.getElementById(
+      "summary"
+    ).textContent =
+      (now.length + inbox.length) +
+      "개 남음 · " +
+      done.length +
+      "개 완료";
+
+
+    const nowLimit =
+      document.getElementById(
+        "nowLimit"
+      );
+
+    nowLimit.textContent =
+      now.length +
+      " / " +
+      NOW_LIMIT;
+
+    nowLimit.classList.toggle(
+      "full",
+      now.length >= NOW_LIMIT
+    );
+
+
+    const toggle =
+      document.getElementById(
+        "toggleDone"
+      );
+
+
+    if (done.length <= 10) {
+      toggle.style.display = "none";
+    } else {
+      toggle.style.display = "block";
+
+      toggle.textContent =
+        showAllDone
+          ? "최근 10개만"
+          : "전체 보기";
+    }
+  }
+
+
+  document
+    .getElementById("toggleDone")
+    .addEventListener(
+      "click",
+      function() {
+        showAllDone = !showAllDone;
+        render();
+      }
+    );
+
+
+  const modalBg =
+    document.getElementById(
+      "modalBg"
+    );
+
+  const modalTitle =
+    document.getElementById(
+      "modalTitle"
+    );
+
+
+  function openModal(id) {
+    selectedTaskId = id;
+
+    const task =
+      tasks.find(
+        task => task.id === id
+      );
+
+    if (!task) return;
+
+    modalTitle.textContent =
+      task.text;
+
+    modalBg.classList.add("show");
+  }
+
+
+  function closeModal() {
+    modalBg.classList.remove("show");
+    selectedTaskId = null;
+  }
+
+
+  modalBg.addEventListener(
+    "click",
+    function(event) {
+      if (event.target === modalBg) {
+        closeModal();
+      }
+    }
+  );
+
+
+  document
+    .querySelectorAll(
+      ".modal button[data-action]"
+    )
+    .forEach(button => {
+
+      button.addEventListener(
+        "click",
+        function() {
+
+          const action =
+            button.dataset.action;
+
+          const id =
+            selectedTaskId;
+
+          if (!id) {
+            closeModal();
+            return;
+          }
+
+
+          const task =
+            tasks.find(
+              task => task.id === id
+            );
+
+
+          if (!task) {
+            closeModal();
+            return;
+          }
+
+
+          if (
+            action === "now" ||
+            action === "inbox"
+          ) {
+            const moved =
+              moveTask(id, action);
+
+            if (moved) {
+              closeModal();
+            }
+
+            return;
+          }
+
+
+          if (action === "edit") {
+            const newText =
+              prompt(
+                "할 일 수정",
+                task.text
+              );
+
+            if (
+              newText !== null &&
+              newText.trim()
+            ) {
+              task.text =
+                newText.trim();
+
+              saveTasks();
+              render();
+            }
+
+            closeModal();
+            return;
+          }
+
+
+          if (action === "date") {
+            const newDate =
+              prompt(
+                "기한 입력 (YYYY-MM-DD)\n비우면 기한 삭제",
+                task.dueDate || ""
+              );
+
+            if (newDate !== null) {
+              const trimmed =
+                newDate.trim();
+
+              if (
+                trimmed === "" ||
+                /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+              ) {
+                task.dueDate =
+                  trimmed;
+
+                saveTasks();
+                render();
+
+              } else {
+                alert(
+                  "YYYY-MM-DD 형식으로 입력해줘."
+                );
+              }
+            }
+
+            closeModal();
+            return;
+          }
+
+
+          if (action === "delete") {
+            const ok =
+              confirm(
+                `"${task.text}"\n삭제할까?`
+              );
+
+            if (ok) {
+              deleteTask(id);
+            }
+
+            closeModal();
+            return;
+          }
+
+
+          if (action === "cancel") {
+            closeModal();
+          }
+
+        }
+      );
+
+    });
+
+
+  render();
+
+</script>
+
+</body>
+</html>
